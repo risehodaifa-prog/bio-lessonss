@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>دروس العلوم الطبيعية - فيديو تعليمي</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00d4ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="علوم تفاعلية">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;700;800;900&family=Cairo:wght@300;400;700;900&display=swap');
+
+  :root {
+    --bg: #050a14;
+    --surface: #0d1b2a;
+    --card: #112233;
+    --accent1: #00d4ff;
+    --accent2: #7b2fff;
+    --accent3: #ff6b35;
+    --accent4: #00ff9f;
+    --text: #e8f4fd;
+    --muted: #6a8fa8;
+    --glow1: rgba(0,212,255,0.15);
+    --glow2: rgba(123,47,255,0.15);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Tajawal', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── STARS BACKGROUND ── */
+  #stars {
+    position: fixed; inset:0; z-index:0; pointer-events:none;
+    background: radial-gradient(ellipse at 20% 50%, rgba(0,212,255,0.04) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(123,47,255,0.05) 0%, transparent 60%),
+                var(--bg);
+  }
+  .star {
+    position:absolute; background:#fff; border-radius:50%;
+    animation: twinkle var(--d,3s) ease-in-out infinite alternate;
+  }
+  @keyframes twinkle { from{opacity:0.1} to{opacity:0.8} }
+
+  /* ── HEADER ── */
+  header {
+    position: relative; z-index:10;
+    padding: 2.5rem 2rem 1.5rem;
+    text-align: center;
+    border-bottom: 1px solid rgba(0,212,255,0.1);
+    background: linear-gradient(180deg, rgba(0,212,255,0.05) 0%, transparent 100%);
+  }
+  header h1 {
+    font-family: 'Cairo', sans-serif;
+    font-size: clamp(1.6rem, 4vw, 2.8rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: .5rem;
+  }
+  header p { color: var(--muted); font-size:1rem; }
+  .header-badge {
+    display: inline-block; margin-top:.8rem;
+    padding:.3rem 1.2rem; border-radius:2rem;
+    background: rgba(0,212,255,0.1); border:1px solid rgba(0,212,255,0.3);
+    font-size:.85rem; color: var(--accent1);
+  }
+
+  /* ── LESSON NAV ── */
+  .lesson-nav {
+    position: relative; z-index:10;
+    display: flex; gap:.6rem; justify-content:center; flex-wrap:wrap;
+    padding:1.2rem 1rem;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .nav-btn {
+    padding:.45rem 1rem; border-radius:2rem; border:1px solid rgba(255,255,255,0.1);
+    background: var(--card); color:var(--muted); font-family:'Tajawal',sans-serif;
+    font-size:.8rem; cursor:pointer; transition:all .25s;
+  }
+  .nav-btn:hover { border-color: var(--accent1); color:var(--accent1); }
+  .nav-btn.active {
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    color:#fff; border-color:transparent; font-weight:700;
+    box-shadow: 0 0 20px rgba(0,212,255,0.3);
+  }
+
+  /* ── MAIN VIDEO AREA ── */
+  .video-wrapper {
+    position: relative; z-index:5;
+    max-width:1000px; margin:2rem auto;
+    padding:0 1.2rem;
+  }
+
+  /* ── SCREEN ── */
+  .screen {
+    position:relative;
+    aspect-ratio: 16/9;
+    background: var(--surface);
+    border-radius:1.2rem; overflow:hidden;
+    border:1px solid rgba(0,212,255,0.2);
+    box-shadow: 0 0 60px rgba(0,212,255,0.08), 0 30px 80px rgba(0,0,0,0.6);
+  }
+  .screen-inner {
+    width:100%; height:100%;
+    display:flex; align-items:center; justify-content:center;
+    position:relative;
+  }
+
+  /* ── CANVAS for each lesson animation ── */
+  canvas.anim-canvas {
+    position:absolute; inset:0;
+    width:100%; height:100%;
+  }
+
+  /* ── OVERLAY TEXT on screen ── */
+  .screen-text {
+    position:absolute; bottom:0; left:0; right:0;
+    background: linear-gradient(0deg, rgba(5,10,20,0.92) 0%, rgba(5,10,20,0.4) 80%, transparent 100%);
+    padding:1.5rem 1.8rem 1.2rem;
+    z-index:20;
+  }
+  .screen-text .lesson-label {
+    font-size:.7rem; text-transform:uppercase; letter-spacing:.1em;
+    color:var(--accent1); margin-bottom:.3rem; opacity:.8;
+  }
+  .screen-text .narration {
+    font-family:'Cairo',sans-serif;
+    font-size:clamp(.85rem,2vw,1.15rem);
+    line-height:1.7; color:#fff;
+    text-shadow: 0 1px 6px rgba(0,0,0,0.8);
+    min-height:3.2em;
+    transition: opacity .4s;
+  }
+
+  /* progress bar */
+  .progress-bar {
+    position:absolute; bottom:0; left:0; height:3px;
+    background: linear-gradient(90deg, var(--accent1), var(--accent2));
+    transition: width .3s linear; z-index:30;
+    box-shadow: 0 0 8px var(--accent1);
+  }
+
+  /* scene counter */
+  .scene-counter {
+    position:absolute; top:1rem; right:1rem;
+    background:rgba(0,0,0,0.5); border:1px solid rgba(255,255,255,0.1);
+    border-radius:2rem; padding:.25rem .8rem;
+    font-size:.75rem; color:var(--muted); z-index:30;
+  }
+
+  /* ── CONTROLS ── */
+  .controls {
+    display:flex; align-items:center; gap:.8rem;
+    padding:1rem 0;
+    flex-wrap:wrap;
+  }
+  .ctrl-btn {
+    width:2.8rem; height:2.8rem; border-radius:50%;
+    border:1px solid rgba(255,255,255,0.12);
+    background:var(--card); color:var(--text);
+    font-size:1.1rem; cursor:pointer; transition:all .2s;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .ctrl-btn:hover { border-color:var(--accent1); color:var(--accent1); transform:scale(1.07); }
+  .ctrl-btn.play-main {
+    width:3.4rem; height:3.4rem; font-size:1.3rem;
+    background:linear-gradient(135deg, var(--accent1), var(--accent2));
+    border:none; color:#fff;
+    box-shadow: 0 0 24px rgba(0,212,255,0.35);
+  }
+  .ctrl-btn.play-main:hover { transform:scale(1.1); box-shadow:0 0 35px rgba(0,212,255,0.5); }
+
+  .timeline {
+    flex:1; height:.4rem; background:rgba(255,255,255,0.08);
+    border-radius:1rem; cursor:pointer; position:relative; min-width:100px;
+  }
+  .timeline-fill {
+    height:100%; border-radius:1rem;
+    background:linear-gradient(90deg, var(--accent1), var(--accent2));
+    transition: width .3s linear;
+    box-shadow: 0 0 8px var(--accent1);
+  }
+  .speed-select {
+    background:var(--card); border:1px solid rgba(255,255,255,0.1);
+    color:var(--text); border-radius:.4rem; padding:.3rem .6rem;
+    font-family:'Tajawal',sans-serif; font-size:.8rem; cursor:pointer;
+  }
+  .time-display { font-size:.8rem; color:var(--muted); white-space:nowrap; }
+
+  /* ── INFO PANEL ── */
+  .info-panel {
+    background:var(--card); border-radius:1rem;
+    border:1px solid rgba(255,255,255,0.07);
+    overflow:hidden; margin-top:1.5rem;
+  }
+  .info-tabs {
+    display:flex; border-bottom:1px solid rgba(255,255,255,0.07);
+  }
+  .info-tab {
+    flex:1; padding:.8rem; text-align:center; font-size:.85rem;
+    color:var(--muted); cursor:pointer; transition:all .2s;
+    border-bottom:2px solid transparent;
+  }
+  .info-tab.active { color:var(--accent1); border-bottom-color:var(--accent1); }
+  .info-content { padding:1.4rem; min-height:180px; }
+  .info-content.hidden { display:none; }
+
+  .concept-card {
+    background:rgba(0,212,255,0.04);
+    border:1px solid rgba(0,212,255,0.12);
+    border-radius:.8rem; padding:1rem 1.2rem; margin-bottom:.8rem;
+  }
+  .concept-card h4 {
+    font-family:'Cairo',sans-serif; font-weight:700;
+    color:var(--accent1); font-size:1rem; margin-bottom:.4rem;
+  }
+  .concept-card p { color:var(--muted); font-size:.9rem; line-height:1.7; }
+
+  .scene-list { display:flex; flex-direction:column; gap:.5rem; }
+  .scene-item {
+    display:flex; align-items:center; gap:.8rem;
+    padding:.6rem .9rem; border-radius:.6rem;
+    background:rgba(255,255,255,0.03); cursor:pointer;
+    border:1px solid transparent; transition:all .2s;
+    font-size:.85rem;
+  }
+  .scene-item:hover { border-color:rgba(0,212,255,0.2); background:rgba(0,212,255,0.05); }
+  .scene-item.active-scene { border-color:var(--accent1); background:rgba(0,212,255,0.08); }
+  .scene-dot {
+    width:1.8rem; height:1.8rem; border-radius:50%; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    font-size:.7rem; font-weight:700;
+    background:rgba(0,212,255,0.15); color:var(--accent1);
+  }
+  .scene-dot.done { background:rgba(0,255,159,0.15); color:var(--accent4); }
+  .scene-duration { margin-right:auto; color:var(--muted); font-size:.75rem; }
+
+  /* ── RESPONSIVE ── */
+  @media(max-width:600px) {
+    .controls { gap:.5rem; }
+    .ctrl-btn { width:2.3rem; height:2.3rem; font-size:.95rem; }
+    .ctrl-btn.play-main { width:2.8rem; height:2.8rem; }
+    .info-tab { font-size:.75rem; padding:.6rem; }
+  }
+
+  /* ── ANIMATIONS for canvas scenes ── */
+  @keyframes fadeSlide { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:none} }
+  @keyframes pulse { 0%,100%{opacity:.6} 50%{opacity:1} }
+  @keyframes rotate { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+  @keyframes drawLine { from{stroke-dashoffset:1000} to{stroke-dashoffset:0} }
+</style>
+</head>
+<body>
+
+<div id="stars"></div>
+
+<header>
+  <h1>🔬 دروس العلوم الطبيعية</h1>
+  <p>وحدة الكائنات الحية · الجهاز العصبي</p>
+  <div class="header-badge">🎓 فيديو تعليمي تفاعلي بالذكاء الاصطناعي</div>
+  <button id="installBtn" style="display:none;margin-top:.8rem;padding:.4rem 1.4rem;border-radius:2rem;background:linear-gradient(135deg,#00d4ff,#7b2fff);color:#fff;border:none;font-family:'Tajawal',sans-serif;font-size:.9rem;cursor:pointer;gap:.4rem;align-items:center;">
+    📲 تثبيت التطبيق
+  </button>
+</header>
+
+<div class="lesson-nav" id="lessonNav"></div>
+
+<div class="video-wrapper">
+  <div class="screen">
+    <canvas class="anim-canvas" id="mainCanvas"></canvas>
+    <div class="screen-inner" id="screenInner"></div>
+    <div class="scene-counter" id="sceneCounter">المشهد 1 / 5</div>
+    <div class="screen-text">
+      <div class="lesson-label" id="lessonLabel">درس 1</div>
+      <div class="narration" id="narrationText">اضغط تشغيل لبدء الدرس...</div>
+    </div>
+    <div class="progress-bar" id="progressBar" style="width:0%"></div>
+  </div>
+
+  <div class="controls">
+    <button class="ctrl-btn" id="prevSceneBtn" title="مشهد سابق">⏮</button>
+    <button class="ctrl-btn play-main" id="playBtn" title="تشغيل / إيقاف">▶</button>
+    <button class="ctrl-btn" id="nextSceneBtn" title="مشهد تالي">⏭</button>
+    <div class="timeline" id="timeline"><div class="timeline-fill" id="timelineFill" style="width:0%"></div></div>
+    <span class="time-display" id="timeDisplay">0:00 / 0:00</span>
+    <select class="speed-select" id="speedSelect">
+      <option value="1">1×</option>
+      <option value="1.5">1.5×</option>
+      <option value="0.5">0.5×</option>
+    </select>
+  </div>
+
+  <div class="info-panel">
+    <div class="info-tabs">
+      <div class="info-tab active" onclick="switchTab('concepts',this)">📖 المفاهيم</div>
+      <div class="info-tab" onclick="switchTab('scenes',this)">🎬 المشاهد</div>
+      <div class="info-tab" onclick="switchTab('summary',this)">✅ الملخص</div>
+    </div>
+    <div class="info-content" id="tab-concepts"></div>
+    <div class="info-content hidden" id="tab-scenes"></div>
+    <div class="info-content hidden" id="tab-summary"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  DATA  – العناوين من الدروس + تعريفات ومفاهيم من الذكاء
+// ═══════════════════════════════════════════════════════
+const LESSONS = [
+  {
+    id:"L01", color:"#00d4ff", color2:"#0077aa",
+    title:"دراسة الخلية بالمجهر الضوئي",
+    unit:"وحدة الكائنات الحية",
+    concepts:[
+      { term:"الخلية", def:"الوحدة البنائية والوظيفية الأساسية لجميع الكائنات الحية، اكتشفها روبرت هوك عام 1665. تحتوي على نواة وسيتوبلازم وغشاء خلوي." },
+      { term:"المجهر الضوئي", def:"جهاز بصري يستخدم الضوء المرئي وعدسات زجاجية لتضخيم الأجسام الدقيقة حتى 1000 مرة، مما يُمكّن من رؤية الخلايا وعضياتها الكبيرة." },
+      { term:"الشريحة المجهرية", def:"قطعة زجاجية رفيعة يُوضع عليها العيّنة الحيوية بعد تلوينها بمواد خاصة كالميثيلين الأزرق لإبراز التفاصيل الداخلية للخلية." }
+    ],
+    scenes:[
+      { title:"تعريف الخلية", dur:8, narration:"الخلية هي أصغر وحدة حية في الكائنات. اكتشفها العالم روبرت هوك عندما لاحظ خلايا الفلين تحت المجهر عام 1665.", anim:"cell_appear" },
+      { title:"المجهر الضوئي", dur:8, narration:"المجهر الضوئي يستخدم عدستين: العدسة الشيئية قرب العينة والعدسة العينية قرب العين، ويضخّم الصورة بضرب القوتين معاً.", anim:"microscope" },
+      { title:"تحضير الشريحة", dur:8, narration:"لدراسة خلية ما نأخذ قطعة رقيقة جداً، نضعها على شريحة زجاجية، نلوّنها لإبراز التفاصيل، ثم نضع غطاء زجاجياً فوقها.", anim:"slide_prep" },
+      { title:"مقارنة الخلايا", dur:8, narration:"في المجهر الضوئي نميّز ثلاثة أنواع: الخلية الحيوانية كروية بدون جدار. الخلية النباتية مستطيلة بجدار. البكتيريا أصغر بكثير وبدون نواة حقيقية.", anim:"cell_compare" },
+      { title:"الاستنتاج", dur:8, narration:"الخلاصة: الخلية الوحدة الأساسية للحياة. المجهر الضوئي أداتنا لمشاهدتها. كل خلية تختلف في شكلها ووظيفتها حسب الكائن الحي الذي تنتمي إليه.", anim:"conclusion" }
+    ],
+    summary:"الخلية هي اللبنة الأساسية للحياة. المجهر الضوئي يكشف بنيتها الكبرى. الخلايا الحيوانية والنباتية والبكتيريا تتميز في الشكل والتركيب."
+  },
+  {
+    id:"L02", color:"#7b2fff", color2:"#4a00cc",
+    title:"دراسة الخلية بالمجهر الإلكتروني",
+    unit:"وحدة الكائنات الحية",
+    concepts:[
+      { term:"المجهر الإلكتروني", def:"جهاز يستخدم شعاع إلكترونات بدلاً من الضوء، يضخّم حتى مليون مرة ويكشف التفاصيل الدقيقة جداً للعضيات الخلوية كالميتوكوندريا والريبوسومات." },
+      { term:"الميتوكوندريا", def:"عضية خلوية تسمى 'مصنع الطاقة' لأنها تُنتج جزيئات ATP عبر التنفس الخلوي. ذات غشاءين: خارجي وداخلي متطوي يُسمى الكريستي." },
+      { term:"الشبكة الإندوبلازمية", def:"شبكة من الأغشية داخل الخلية نوعان: خشنة (تحمل ريبوسومات لصنع البروتينات) وملساء (لتصنيع الدهون وإزالة السموم)." }
+    ],
+    scenes:[
+      { title:"مقدمة المجهر الإلكتروني", dur:8, narration:"المجهر الإلكتروني ثورة علمية. بدلاً من الضوء يستخدم حزمة إلكترونات، مما يعطي تضخيماً أكبر بألف مرة من المجهر الضوئي.", anim:"electron_intro" },
+      { title:"الميتوكوندريا", dur:8, narration:"الميتوكوندريا عضية ذات غشاءين، داخلها طيات تسمى الكريستي، تُنتج الطاقة بصورة ATP. يمكن أن تصل إلى 2000 ميتوكوندريا في خلية واحدة.", anim:"mitochondria" },
+      { title:"الشبكة الإندوبلازمية", dur:8, narration:"شبكة داخل الخلية تنقسم لنوعين: الخشنة ذات الريبوسومات لصنع البروتينات، والملساء لإنتاج الدهون والهرمونات.", anim:"reticulum" },
+      { title:"مقارنة الخليتين", dur:8, narration:"الخلية النباتية تتميز بجدار سليلوزي وبلاستيدات خضراء وفجوة عصارية كبيرة. الخلية الحيوانية تملك مركزوماً وتفتقر لهذه الهياكل.", anim:"plant_animal" },
+      { title:"الخلاصة", dur:8, narration:"المجهر الإلكتروني أظهر أن الخلية مدينة متكاملة: كل عضية وظيفتها محددة دقيقاً، وجميعها تعمل بتناغم لإبقاء الخلية حية.", anim:"cell_city" }
+    ],
+    summary:"المجهر الإلكتروني كشف عالماً مخفياً داخل الخلية: ميتوكوندريا لإنتاج الطاقة، شبكة إندوبلازمية لصنع البروتينات والدهون، وفروقات جوهرية بين الخلايا النباتية والحيوانية."
+  },
+  {
+    id:"L03", color:"#ff6b35", color2:"#cc3300",
+    title:"التركيب الكيميائي للـ ADN",
+    unit:"وحدة الكائنات الحية",
+    concepts:[
+      { term:"ADN (الحمض النووي)", def:"جزيئة ضخمة تحمل التعليمات الوراثية لبناء وتشغيل كل كائن حي. يتكون من سلسلتين ملتفتين حول بعضهما على شكل حلزون مزدوج." },
+      { term:"النيكليوتيد", def:"الوحدة البنائية لـ ADN. يتكون من ثلاثة أجزاء: مجموعة فوسفات + سكر ديوكسيريبوز + قاعدة آزوتية واحدة من الأربع (A,T,G,C)." },
+      { term:"القواعد الآزوتية", def:"أربع قواعد تشفّر المعلومة الوراثية: الأدنين(A) يرتبط بالتيمين(T) برابطتين هيدروجينيتين، والغوانين(G) يرتبط بالسيتوزين(C) بثلاث روابط." }
+    ],
+    scenes:[
+      { title:"ما هو الـ ADN؟", dur:8, narration:"الـ ADN هو كتاب التعليمات الكوني للحياة. يوجد في نواة كل خلية ويحمل المعلومات الكاملة لبناء وتشغيل الكائن الحي من أول لحظة حياته.", anim:"dna_book" },
+      { title:"النيكليوتيد", dur:8, narration:"اللبنة الأساسية للـ ADN هي النيكليوتيد. كل نيكليوتيد يشبه حرفاً: يتكون من فوسفات وسكر وقاعدة آزوتية. الملايين منها مرتبة بترتيب دقيق تكوّن الجين.", anim:"nucleotide_build" },
+      { title:"القواعد الأربع", dur:8, narration:"الأدنين A يرتبط دائماً بالتيمين T. الغوانين G يرتبط دائماً بالسيتوزين C. هذا القانون ثابت في كل الكائنات الحية ويُعرف بقانون شارغاف.", anim:"base_pairs" },
+      { title:"قانون شارغاف", dur:8, narration:"قانون شارغاف يقول: في أي خلية A=T وG=C. هذا يعني أن مجموع البيورينات يساوي مجموع البيريميدينات. ونسبة (A+G) إلى (T+C) دائماً تساوي 1.", anim:"chargaff" },
+      { title:"الخلاصة", dur:8, narration:"الـ ADN هو خزان المعلومة الوراثية. يتكون من نيكليوتيدات بقواعد أربع ترتيبها هو ما يُحدّد صفاتك وبناء جسمك بالكامل.", anim:"dna_summary" }
+    ],
+    summary:"ADN = سلاسل نيكليوتيدات بقواعد آزوتية (A,T,G,C). قانون شارغاف: A=T و G=C دائماً. ترتيب القواعد يُشكّل الشيفرة الوراثية الفريدة لكل كائن حي."
+  },
+  {
+    id:"L04", color:"#00ff9f", color2:"#007744",
+    title:"بنية جزيئة الـ ADN",
+    unit:"وحدة الكائنات الحية",
+    concepts:[
+      { term:"الحلزون المزدوج", def:"نموذج واتسون وكريك 1953: ADN على شكل سُلّم ملتوٍ. الدرابزون من السكر والفوسفات، والدرجات من أزواج القواعد المترابطة بروابط هيدروجينية." },
+      { term:"الروابط الهيدروجينية", def:"روابط كيميائية ضعيفة تربط القواعد الآزوتية في السلسلتين. A-T برابطتين، G-C بثلاث روابط. ضعفها ضروري لفك الحلزون أثناء النسخ." },
+      { term:"التكامل النووي", def:"خاصية سلسلتي ADN أن كل قاعدة في سلسلة تُحدّد قاعدتها المقابلة. إذا كانت السلسلة الأولى AATGCC فالثانية بالضرورة TTACGG." }
+    ],
+    scenes:[
+      { title:"نموذج واتسون وكريك", dur:8, narration:"عام 1953 اكتشف واتسون وكريك الشكل الحقيقي للـ ADN: سلّم ملتوٍ أو حلزون مزدوج. فازا بنوبل الطب عام 1962 على هذا الاكتشاف العظيم.", anim:"watson_crick" },
+      { title:"بنية الحلزون", dur:8, narration:"تخيّل سُلّماً ملتوياً: الدرابزونان من السكر والفوسفات. الدرجات من أزواج القواعد. المسافة بين كل درجة 0.34 نانومتر وكل لفة تحتوي 10 نيكليوتيدات.", anim:"helix_structure" },
+      { title:"الروابط الهيدروجينية", dur:8, narration:"القواعد مرتبطة بروابط هيدروجينية ضعيفة: A مع T برابطتين و G مع C بثلاث روابط. هذا الضعف المقصود يسمح لـ ADN بالانفتاح أثناء النسخ.", anim:"hydrogen_bonds" },
+      { title:"التكامل النووي", dur:8, narration:"السلسلتان متكاملتان: إذا عرفت تسلسل إحداهما تستطيع كتابة الأخرى فوراً. إذا كانت ACGTT فالمقابلة حتماً TGCAA. هذا أساس تضاعف ADN.", anim:"complementarity" },
+      { title:"أهمية البنية", dur:8, narration:"بنية الحلزون المزدوج تفسّر كيف يتضاعف ADN بدقة مطلقة، وكيف يُورّث المعلومة الوراثية من خلية لأخرى دون أخطاء تقريباً.", anim:"replication_hint" }
+    ],
+    summary:"ADN حلزون مزدوج متكامل. المسافة بين نيكليوتيدين 0.34nm. 10 نيكليوتيدات لكل لفة. التكامل النووي وضعف الروابط الهيدروجينية يُمكّنان التضاعف والنسخ الدقيق."
+  },
+  {
+    id:"L05", color:"#ffd700", color2:"#aa8800",
+    title:"الطبيعة الكيميائية للهورمون",
+    unit:"وحدة المنعكس والجهاز البيولوجي",
+    concepts:[
+      { term:"الهورمون", def:"مادة كيميائية تُفرزها غدة صماء وتنتقل عبر الدم لتؤثر في عضو مستهدف بعيد. كلمة 'هورمون' يونانية بمعنى 'يُحرّك' أو 'ينشّط'." },
+      { term:"الغدة الصماء", def:"غدة تُفرز هورموناتها مباشرة في الدم بلا قناة إخراجية. أمثلة: البنكرياس (الأنسولين)، الغدة الدرقية (الثيروكسين)، الغدة الكظرية (الأدرينالين)." },
+      { term:"العضو المستهدف", def:"الخلايا أو الأنسجة التي تحمل مستقبلات خاصة تتعرف على هورمون معين وتستجيب له. الخلايا التي لا تملك هذه المستقبلات لا تتأثر بالهورمون." }
+    ],
+    scenes:[
+      { title:"ما هو الهورمون؟", dur:8, narration:"الهورمون رسالة كيميائية تُرسلها الغدد الصماء عبر مجرى الدم. يصل للعضو المستهدف فيُغيّر نشاطه. مثل البريد المُعجَّل داخل جسمك.", anim:"hormone_intro" },
+      { title:"أنواع الهورمونات", dur:8, narration:"الهورمونات نوعان: هرمونات بروتينية مثل الأنسولين لا تدخل الخلية بل ترتبط بمستقبل خارجي. وهرمونات ستيرويدية مثل الكورتيزول تدخل النواة مباشرة.", anim:"hormone_types" },
+      { title:"الغدد الصماء", dur:8, narration:"أهم الغدد الصماء: المخ الصنوبري، النخامية (قائد الغدد)، الدرقية، البنكرياس، الكظرية، والغدد الجنسية. كل غدة تُنتج هورمونات محددة.", anim:"endocrine_glands" },
+      { title:"آلية العمل", dur:8, narration:"الهورمون يسافر في الدم حتى يجد مستقبله الخاص. المستقبل وهورمونه كالقفل والمفتاح. الارتباط يُطلق استجابة داخل الخلية المستهدفة.", anim:"lock_key" },
+      { title:"الخلاصة", dur:8, narration:"الهورمونات نظام اتصال بطيء لكن قوي ومُنظّم في جسمك. تنظّم النمو والتكاثر والتمثيل الغذائي وردود الفعل تجاه الضغط والإجهاد.", anim:"hormone_summary" }
+    ],
+    summary:"الهورمونات مواد كيميائية تُفرزها الغدد الصماء وتنتقل عبر الدم. تعمل بمبدأ القفل والمفتاح مع المستقبلات. تنظّم النمو والتمثيل الغذائي والتكاثر."
+  },
+  {
+    id:"L06", color:"#ff2d78", color2:"#990033",
+    title:"المنعكس الغشائي والجهاز العصبي",
+    unit:"وحدة المنعكس والجهاز البيولوجي",
+    concepts:[
+      { term:"المنعكس", def:"استجابة لا إرادية سريعة وآلية لمنبّه معيّن، تتم عبر النخاع الشوكي دون انتظار إذن من المخ. مثل: سحب يدك فور لمس شيء ساخن." },
+      { term:"القوس الانعكاسية", def:"المسار العصبي الذي تسلكه السيالة العصبية في المنعكس: مستقبل ← عصب حسي ← نخاع شوكي ← عصب حركي ← عضلة (المؤثر)." },
+      { term:"السيالة العصبية", def:"إشارة كهربائية كيميائية تنتقل على طول الألياف العصبية بسرعة تصل 120 م/ث. تتنقل عبر مشابك عصبية بمواد ناقلة مثل الأستيل كولين." }
+    ],
+    scenes:[
+      { title:"ما هو المنعكس؟", dur:8, narration:"المنعكس استجابة تلقائية فورية لا تحتاج تفكيراً. لمست شيئاً ساخناً؟ سحبت يدك قبل أن تشعر بالألم! لأن القرار اتخذه النخاع الشوكي لا المخ.", anim:"reflex_demo" },
+      { title:"القوس الانعكاسية", dur:8, narration:"مسار المنعكس: المستقبل يستشعر المنبّه ← يُرسل سيالة للنخاع الشوكي عبر العصب الحسي ← النخاع يُصدر أمراً عبر العصب الحركي ← العضلة تنقبض.", anim:"reflex_arc" },
+      { title:"السيالة العصبية", dur:8, narration:"السيالة العصبية إشارة كهربائية تسير بسرعة 120 م/ث. عند المشبك العصبي تتحوّل لإشارة كيميائية بمادة الناقل العصبي ثم تعود كهربائية في الخلية التالية.", anim:"nerve_signal" },
+      { title:"المخ والنخاع", dur:8, narration:"المنعكسات البسيطة تُنظّمها النخاع الشوكي. المنعكسات المعقدة يتدخل فيها المخ. المخ يتلقى نسخة من كل منعكس فتشعر بالألم لاحقاً لكن بعد الاستجابة.", anim:"brain_spinal" },
+      { title:"الخلاصة", dur:8, narration:"الجهاز العصبي نظام اتصال فائق السرعة: المخ للتفكير والتحكم الإرادي، النخاع الشوكي للمنعكسات الوقائية، والأعصاب الطريق السريع للإشارات.", anim:"nervous_summary" }
+    ],
+    summary:"المنعكس استجابة لا إرادية عبر القوس: مستقبل ← عصب حسي ← نخاع شوكي ← عصب حركي ← عضلة. السيالة العصبية كهربائية-كيميائية بسرعة 120 م/ث."
+  }
+];
+
+// ═══════════════════════════════════════════════════════
+//  STARS
+// ═══════════════════════════════════════════════════════
+(function createStars() {
+  const c = document.getElementById('stars');
+  for(let i=0;i<120;i++){
+    const s=document.createElement('div'); s.className='star';
+    const sz=Math.random()*2+.5;
+    s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${Math.random()*4+2}s;animation-delay:${Math.random()*4}s`;
+    c.appendChild(s);
+  }
+})();
+
+// ═══════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════
+let currentLesson = 0;
+let currentScene = 0;
+let playing = false;
+let animFrame = null;
+let sceneTimer = 0;
+let lastTimestamp = null;
+let speed = 1;
+const SCENE_DURATION = 8000; // ms per scene
+
+// ═══════════════════════════════════════════════════════
+//  CANVAS ANIMATIONS
+// ═══════════════════════════════════════════════════════
+const canvas = document.getElementById('mainCanvas');
+const ctx = canvas.getContext('2d');
+let animTime = 0;
+let animType = '';
+let lessonColor = '#00d4ff';
+let lessonColor2 = '#0077aa';
+
+function resizeCanvas(){
+  const s = canvas.parentElement;
+  canvas.width = s.clientWidth;
+  canvas.height = s.clientHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+function drawScene(t, type, col, col2) {
+  const W=canvas.width, H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+
+  // background gradient
+  const bg = ctx.createLinearGradient(0,0,W,H);
+  bg.addColorStop(0,'#050a14'); bg.addColorStop(1,'#0d1b2a');
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+
+  const cx=W/2, cy=H/2;
+  const p = (t%1); // 0→1 loop
+  const ease = p<.5 ? 2*p*p : -1+(4-2*p)*p;
+
+  switch(type){
+    case 'cell_appear': drawCellAppear(ctx,W,H,cx,cy,t,p,ease,col); break;
+    case 'microscope':  drawMicroscope(ctx,W,H,cx,cy,t,p,ease,col); break;
+    case 'slide_prep':  drawSlidePrep(ctx,W,H,cx,cy,t,p,ease,col,col2); break;
+    case 'cell_compare':drawCellCompare(ctx,W,H,cx,cy,t,p,ease,col); break;
+    case 'electron_intro': drawElectronIntro(ctx,W,H,cx,cy,t,p,col); break;
+    case 'mitochondria': drawMitochondria(ctx,W,H,cx,cy,t,p,col,col2); break;
+    case 'reticulum':   drawReticulum(ctx,W,H,cx,cy,t,p,col); break;
+    case 'plant_animal':drawPlantAnimal(ctx,W,H,cx,cy,t,p,col,col2); break;
+    case 'dna_book':    drawDnaBook(ctx,W,H,cx,cy,t,p,col); break;
+    case 'nucleotide_build': drawNucleotide(ctx,W,H,cx,cy,t,p,col,col2); break;
+    case 'base_pairs':  drawBasePairs(ctx,W,H,cx,cy,t,p,col); break;
+    case 'chargaff':    drawChargaff(ctx,W,H,cx,cy,t,p,col); break;
+    case 'watson_crick':drawDnaHelix(ctx,W,H,cx,cy,t,p,col,col2); break;
+    case 'helix_structure': drawHelixDetail(ctx,W,H,cx,cy,t,p,col); break;
+    case 'hydrogen_bonds': drawHBonds(ctx,W,H,cx,cy,t,p,col,col2); break;
+    case 'complementarity': drawComplement(ctx,W,H,cx,cy,t,p,col); break;
+    case 'hormone_intro': drawHormoneIntro(ctx,W,H,cx,cy,t,p,col); break;
+    case 'hormone_types': drawHormoneTypes(ctx,W,H,cx,cy,t,p,col,col2); break;
+    case 'endocrine_glands': drawBody(ctx,W,H,cx,cy,t,p,col); break;
+    case 'lock_key':    drawLockKey(ctx,W,H,cx,cy,t,p,col,col2); break;
+    case 'reflex_demo': drawReflexDemo(ctx,W,H,cx,cy,t,p,col); break;
+    case 'reflex_arc':  drawReflexArc(ctx,W,H,cx,cy,t,p,col,col2); break;
+    case 'nerve_signal':drawNerveSignal(ctx,W,H,cx,cy,t,p,col); break;
+    case 'brain_spinal':drawBrainSpinal(ctx,W,H,cx,cy,t,p,col,col2); break;
+    default:            drawDefault(ctx,W,H,cx,cy,t,p,col,col2); break;
+  }
+}
+
+// ── ANIMATION FUNCTIONS ──
+function glow(ctx,x,y,r,col,a=.4){ const g=ctx.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,col.replace(')',`,${a})`).replace('rgb','rgba')); g.addColorStop(1,'transparent'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill(); }
+function hexToRgb(hex){const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);return `${r},${g},${b}`;}
+function colA(col,a){return `rgba(${hexToRgb(col)},${a})`;}
+
+function drawCellAppear(ctx,W,H,cx,cy,t,p,e,col){
+  const r=Math.min(W,H)*.22*(0.3+e*.7);
+  glow(ctx,cx,cy,r*2.5,col,.3);
+  ctx.strokeStyle=col; ctx.lineWidth=2.5; ctx.globalAlpha=e;
+  // cell outline (blob)
+  ctx.beginPath();
+  for(let a=0;a<Math.PI*2;a+=.05){
+    const rr=r*(1+.12*Math.sin(3*a+t*.5)+.08*Math.cos(5*a-t*.3));
+    const x=cx+rr*Math.cos(a), y=cy+rr*Math.sin(a);
+    a===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  } ctx.closePath(); ctx.stroke();
+  // nucleus
+  ctx.fillStyle=colA(col,.2); ctx.beginPath(); ctx.arc(cx,cy,r*.35,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle=col; ctx.globalAlpha=e*.9; ctx.beginPath(); ctx.arc(cx,cy,r*.35,0,Math.PI*2); ctx.stroke();
+  // nucleolus
+  ctx.fillStyle=col; ctx.globalAlpha=e; ctx.beginPath(); ctx.arc(cx+r*.08,cy,r*.1,0,Math.PI*2); ctx.fill();
+  // label
+  ctx.globalAlpha=Math.min(1,e*2); ctx.fillStyle='#fff'; ctx.font=`bold ${W*.025}px Tajawal`;
+  ctx.textAlign='center'; ctx.fillText('الخلية — Cell',cx,cy+r+W*.04);
+  ctx.globalAlpha=1;
+}
+
+function drawMicroscope(ctx,W,H,cx,cy,t,p,e,col){
+  const sc=Math.min(W,H)*.004;
+  glow(ctx,cx,cy-H*.1,Math.min(W,H)*.25,col,.2);
+  ctx.strokeStyle=colA(col,.8); ctx.lineWidth=2; ctx.globalAlpha=.85;
+  // eyepiece
+  ctx.strokeRect(cx-8*sc,cy-30*sc,16*sc,8*sc);
+  // body tube
+  ctx.beginPath(); ctx.moveTo(cx-5*sc,cy-22*sc); ctx.lineTo(cx-5*sc,cy); ctx.lineTo(cx-12*sc,cy+5*sc); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx+5*sc,cy-22*sc); ctx.lineTo(cx+5*sc,cy); ctx.lineTo(cx+12*sc,cy+5*sc); ctx.stroke();
+  // objectives
+  const obj=[{x:-10,y:8,l:'×10'},{x:0,y:12,l:'×40'},{x:10,y:8,l:'×100'}];
+  obj.forEach(o=>{ ctx.fillStyle=colA(col,.7); ctx.beginPath(); ctx.arc(cx+o.x*sc,cy+o.y*sc,3*sc,0,Math.PI*2); ctx.fill(); });
+  // stage
+  ctx.strokeStyle=col; ctx.strokeRect(cx-20*sc,cy+14*sc,40*sc,3*sc);
+  // arm + base
+  ctx.beginPath(); ctx.moveTo(cx-20*sc,cy+17*sc); ctx.lineTo(cx-20*sc,cy+30*sc); ctx.lineTo(cx+20*sc,cy+30*sc); ctx.lineTo(cx+20*sc,cy+17*sc); ctx.stroke();
+  // glow circle on stage
+  const gr=ctx.createRadialGradient(cx,cy+15.5*sc,0,cx,cy+15.5*sc,8*sc);
+  gr.addColorStop(0,colA(col,.6)); gr.addColorStop(1,'transparent');
+  ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(cx,cy+15.5*sc,8*sc,0,Math.PI*2); ctx.fill();
+  ctx.globalAlpha=1;
+}
+
+function drawSlidePrep(ctx,W,H,cx,cy,t,p,e,col,col2){
+  const steps=['🧫 تحضير النموذج','🎨 التلوين','🔬 المشاهدة'];
+  const idx=Math.floor(p*3);
+  steps.forEach((s,i)=>{
+    const x=cx+(i-1)*W*.3, y=cy;
+    const done=i<idx, active=i===idx;
+    ctx.globalAlpha=done?1:active?.8:.3;
+    glow(ctx,x,y,W*.08,i===0?col:i===1?col2:'#ff6b35',done?.4:.15);
+    ctx.fillStyle=colA(i===0?col:i===1?col2:'#ff6b35',.2);
+    ctx.beginPath(); ctx.arc(x,y,W*.07,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle=i===0?col:i===1?col2:'#ff6b35'; ctx.lineWidth=active?2.5:1.5;
+    ctx.beginPath(); ctx.arc(x,y,W*.07,0,Math.PI*2); ctx.stroke();
+    ctx.fillStyle='#fff'; ctx.font=`${W*.028}px Tajawal`; ctx.textAlign='center';
+    ctx.fillText(s,x,y+W*.03);
+  });
+  ctx.globalAlpha=1;
+}
+
+function drawCellCompare(ctx,W,H,cx,cy,t,p,e,col){
+  const cells=[
+    {x:cx-W*.32,r:H*.16,label:'حيوانية',shape:'oval',c:'#00d4ff'},
+    {x:cx,r:H*.16,label:'نباتية',shape:'rect',c:'#00ff9f'},
+    {x:cx+W*.32,r:H*.08,label:'بكتيريا',shape:'rod',c:'#ff6b35'}
+  ];
+  cells.forEach((cell,i)=>{
+    const show=p>(i*.25);
+    ctx.globalAlpha=show?1:0;
+    glow(ctx,cell.x,cy,cell.r*1.5,cell.c,.2);
+    ctx.strokeStyle=cell.c; ctx.lineWidth=2;
+    if(cell.shape==='oval'){
+      ctx.beginPath(); ctx.ellipse(cell.x,cy,cell.r*.9,cell.r,0,0,Math.PI*2); ctx.stroke();
+      ctx.fillStyle=colA(cell.c,.15); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cell.x,cy,cell.r*.3,cell.r*.3,0,0,Math.PI*2);
+      ctx.strokeStyle=colA(cell.c,.7); ctx.stroke();
+    } else if(cell.shape==='rect'){
+      const rr=cell.r; ctx.strokeRect(cell.x-rr*.9,cy-rr,rr*1.8,rr*2);
+      ctx.fillStyle=colA(cell.c,.15); ctx.fillRect(cell.x-rr*.9,cy-rr,rr*1.8,rr*2);
+    } else {
+      ctx.beginPath(); ctx.ellipse(cell.x,cy,cell.r*.35,cell.r,0,.2,.2+Math.PI*2); ctx.stroke();
+    }
+    ctx.fillStyle='#fff'; ctx.font=`bold ${W*.022}px Tajawal`; ctx.textAlign='center';
+    ctx.fillText(cell.label,cell.x,cy+cell.r+H*.06);
+  });
+  ctx.globalAlpha=1;
+}
+
+function drawElectronIntro(ctx,W,H,cx,cy,t,p,col){
+  // electron beam
+  for(let i=0;i<8;i++){
+    const a=i/8*Math.PI*2+t*.3;
+    const x=cx+Math.cos(a)*W*.15, y=cy+Math.sin(a)*H*.15;
+    const trail=5;
+    ctx.strokeStyle=col; ctx.lineWidth=1.5; ctx.globalAlpha=.5;
+    ctx.beginPath(); ctx.moveTo(x,y);
+    ctx.lineTo(cx+Math.cos(a-trail*.1)*W*.05, cy+Math.sin(a-trail*.1)*H*.05);
+    ctx.stroke();
+    ctx.fillStyle=col; ctx.globalAlpha=.9;
+    ctx.beginPath(); ctx.arc(x,y,3,0,Math.PI*2); ctx.fill();
+  }
+  glow(ctx,cx,cy,H*.2,col,.35);
+  ctx.globalAlpha=.9; ctx.strokeStyle=col; ctx.lineWidth=2.5;
+  ctx.beginPath(); ctx.arc(cx,cy,H*.12,0,Math.PI*2); ctx.stroke();
+  ctx.fillStyle=colA(col,.1); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.font=`bold ${W*.03}px Cairo`; ctx.textAlign='center';
+  ctx.fillText('المجهر الإلكتروني',cx,cy+H*.22);
+  ctx.fillStyle=colA(col,.7); ctx.font=`${W*.02}px Tajawal`;
+  ctx.fillText('تضخيم × 1,000,000',cx,cy+H*.29);
+  ctx.globalAlpha=1;
+}
+
+function drawMitochondria(ctx,W,H,cx,cy,t,p,col,col2){
+  glow(ctx,cx,cy,H*.2,col,.25);
+  ctx.strokeStyle=col; ctx.lineWidth=2.5;
+  ctx.beginPath(); ctx.ellipse(cx,cy,W*.2,H*.12,0,0,Math.PI*2); ctx.stroke();
+  ctx.fillStyle=colA(col,.1); ctx.fill();
+  // inner membrane folds (cristae)
+  for(let i=-3;i<=3;i++){
+    const x=cx+i*W*.045;
+    ctx.strokeStyle=colA(col2,.7+.3*Math.sin(t+i)); ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(x,cy-H*.08); ctx.lineTo(x,cy+H*.08); ctx.stroke();
+  }
+  // ATP labels
+  const nATP=Math.floor(p*6);
+  for(let i=0;i<nATP;i++){
+    const a=i/6*Math.PI*2+t*.2;
+    const x=cx+Math.cos(a)*W*.3, y=cy+Math.sin(a)*H*.22;
+    ctx.fillStyle=colA('#ffd700',.9); ctx.beginPath(); ctx.arc(x,y,W*.025,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#000'; ctx.font=`bold ${W*.016}px Cairo`; ctx.textAlign='center';
+    ctx.fillText('ATP',x,y+W*.007);
+  }
+  ctx.fillStyle='#fff'; ctx.font=`bold ${W*.025}px Cairo`; ctx.textAlign='center';
+  ctx.fillText('الميتوكوندريا – مصنع الطاقة',cx,cy+H*.22);
+  ctx.globalAlpha=1;
+}
+
+function drawReticulum(ctx,W,H,cx,cy,t,p,col){
+  // wavy membrane network
+  for(let layer=0;layer<5;layer++){
+    ctx.strokeStyle=colA(col,.3+.15*layer); ctx.lineWidth=1.5;
+    ctx.beginPath();
+    const y0=cy-H*.15+layer*H*.075;
+    for(let x=cx-W*.35;x<=cx+W*.35;x+=2){
+      const wave=Math.sin((x-cx)*0.04+t*.5+layer)*H*.025;
+      x===cx-W*.35?ctx.moveTo(x,y0+wave):ctx.lineTo(x,y0+wave);
+    } ctx.stroke();
+  }
+  // ribosomes as dots
+  if(p>.3) for(let i=0;i<20;i++){
+    const x=cx-W*.3+Math.random()*W*.6, y=cy-H*.15+Math.random()*H*.3;
+    ctx.fillStyle=colA('#ff6b35',.8); ctx.beginPath(); ctx.arc(x,y,W*.007,0,Math.PI*2); ctx.fill();
+  }
+  ctx.fillStyle='#fff'; ctx.font=`bold ${W*.023}px Cairo`; ctx.textAlign='center';
+  ctx.fillText('الشبكة الإندوبلازمية الخشنة',cx,cy+H*.25);
+  glow(ctx,cx,cy,H*.25,col,.1);
+}
+
+function drawPlantAnimal(ctx,W,H,cx,cy,t,p,col,col2){
+  const off=W*.28;
+  // animal cell
+  ctx.globalAlpha=p>.05?1:0;
+  ctx.strokeStyle=col; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.ellipse(cx-off,cy,W*.2,H*.2,0,0,Math.PI*2); ctx.stroke();
+  ctx.fillStyle=colA(col,.08); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.font=`bold ${W*.02}px Cairo`; ctx.textAlign='center';
+  ctx.fillText('حيوانية',cx-off,cy+H*.27);
+  // plant cell
+  ctx.globalAlpha=p>.3?1:0;
+  ctx.strokeStyle=col2; ctx.lineWidth=3;
+  ctx.strokeRect(cx+off-W*.2,cy-H*.2,W*.4,H*.4);
+  ctx.fillStyle=colA(col2,.08); ctx.fillRect(cx+off-W*.2,cy-H*.2,W*.4,H*.4);
+  ctx.fillStyle=col2; ctx.font=`bold ${W*.018}px Tajawal`; ctx.textAlign='center';
+  ctx.fillText('← جدار سليلوزي',cx+off,cy-H*.23);
+  ctx.fillStyle='#fff'; ctx.fillText('نباتية',cx+off,cy+H*.27);
+  ctx.globalAlpha=1;
+}
+
+function drawDnaBook(ctx,W,H,cx,cy,t,p,col){
+  // simple book shape
+  const bw=W*.15, bh=H*.28;
+  ctx.fillStyle=colA(col,.2); ctx.strokeStyle=col; ctx.lineWidth=2;
+  ctx.fillRect(cx-bw,cy-bh/2,bw*2,bh); ctx.strokeRect(cx-bw,cy-bh/2,bw*2,bh);
+  // "pages" lines
+  for(let i=1;i<6;i++){
+    ctx.strokeStyle=colA(col,.3+i*.05); ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(cx-bw+10,cy-bh/2+i*bh/6); ctx.lineTo(cx+bw-10,cy-bh/2+i*bh/6); ctx.stroke();
+  }
+  // DNA logo on cover
+  drawDnaHelix(ctx,W,H,cx,cy-H*.02,t,p,col,col);
+  ctx.fillStyle='#fff'; ctx.font=`bold ${W*.025}px Cairo`; ctx.textAlign='center';
+  ctx.fillText('الـ ADN كتاب الحياة',cx,cy+H*.23);
+}
+
+function drawNucleotide(ctx,W,H,cx,cy,t,p,col,col2){
+  const parts=[
+    {label:'فوسفات',x:cx-W*.2,y:cy-H*.1,c:'#ff6b35'},
+    {label:'سكر',x:cx,y:cy+H*.08,c:col},
+    {label:'قاعدة آزوتية',x:cx+W*.2,y:cy-H*.1,c:col2}
+  ];
+  parts.forEach((part,i)=>{
+    ctx.globalAlpha=p>i*.25?1:0.1;
+    glow(ctx,part.x,part.y,W*.07,part.c,.3);
+    ctx.fillStyle=colA(part.c,.25); ctx.beginPath(); ctx.arc(part.x,part.y,W*.06,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle=part.c; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(part.x,part.y,W*.06,0,Math.PI*2); ctx.stroke();
+    ctx.fillStyle='#fff'; ctx.font=`bold ${W*.018}px Tajawal`; ctx.textAlign='center';
+    ctx.fillText(part.label,part.x,part.y+W*.009);
+    // connecting bonds
+    if(i>0){
+      const prev=parts[i-1];
+      ctx.strokeStyle=colA('#fff',.4); ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.moveTo(prev.x,prev.y); ctx.lineTo(part.x,part.y); ctx.stroke();
+    }
+  });
+  ctx.globalAlpha=1;
+}
+
+function drawBasePairs(ctx,W,H,cx,cy,t,p,col){
+  const pairs=[['A','T','#00d4ff','#ff6b35',2],['G','C','#00ff9f','#ffd700',3]];
+  pairs.forEach((pair,pi)=>{
+    const y=cy+(pi-.5)*H*.28;
+    const show=p>pi*.4;
+    ctx.globalAlpha=show?1:.1;
+    // left base
+    ctx.fillStyle=colA(pair[2],.3); ctx.strokeStyle=pair[2]; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(cx-W*.25,y,W*.06,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='#fff'; ctx.font=`bold ${W*.04}px Cairo`; ctx.textAlign='center';
+    ctx.fillText(pair[0],cx-W*.25,y+W*.016);
+    // right base
+    ctx.fillStyle=colA(pair[3],.3); ctx.strokeStyle=pair[3];
+    ctx.beginPath(); ctx.arc(cx+W*.25,y,W*.06,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='#fff'; ctx.fillText(pair[1],cx+W*.25,y+W*.016);
+    // bonds
+    for(let b=0;b<pair[4];b++){
+      const by=y+(b-(pair[4]-1)/2)*H*.04;
+      ctx.strokeStyle=colA('#fff',.5); ctx.lineWidth=2;
+      ctx.setLineDash([4,4]);
+      ctx.beginPath(); ctx.moveTo(cx-W*.19,by); ctx.lineTo(cx+W*.19,by); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.fillStyle=colA('#fff',.6); ctx.font=`${W*.015}px Tajawal`;
+    ctx.fillText(`${pair[4]} رابطة`,cx,y+H*.1);
+  });
+  ctx.globalAlpha=1;
+}
+
+function drawChargaff(ctx,W,H,cx,cy,t,p,col){
+  const eqs=['A = T','G = C','A + G = T + C','(A+G)/(T+C) = 1'];
+  eqs.forEach((eq,i)=>{
+    const show=p>i*.2;
+    const y=cy-H*.2+i*H*.135;
+    ctx.globalAlpha=show?1:.05;
+    ctx.fillStyle=colA(col,.12); ctx.beginPath();
+    ctx.roundRect(cx-W*.28,y-H*.04,W*.56,H*.08,8); ctx.fill();
+    ctx.strokeStyle=col; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.roundRect(cx-W*.28,y-H*.04,W*.56,H*.08,8); ctx.stroke();
+    ctx.fillStyle='#fff'; ctx.font=`bold ${W*.027}px Cairo`; ctx.textAlign='center';
+    ctx.fillText(eq,cx,y+H*.016);
+  });
+  ctx.globalAlpha=1;
+  ctx.fillStyle=colA(col,.7); ctx.font=`${W*.018}px Tajawal`; ctx.textAlign='center';
+  ctx.fillText('قانون شارغاف — Chargaff\'s Rules',cx,cy+H*.35);
+}
+
+function drawDnaHelix(ctx,W,H,cx,cy,t,p,col,col2){
+  const n=24, r=W*.12, h=H*.7;
+  const y0=cy-h/2;
+  ctx.lineWidth=2.5;
+  // backbone 1
+  ctx.strokeStyle=col; ctx.beginPath();
+  for(let i=0;i<=n;i++){ const a=i/n*Math.PI*6+t*.3, x=cx+Math.cos(a)*r, y=y0+i/n*h; i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); } ctx.stroke();
+  // backbone 2
+  ctx.strokeStyle=col2; ctx.beginPath();
+  for(let i=0;i<=n;i++){ const a=i/n*Math.PI*6+t*.3+Math.PI, x=cx+Math.cos(a)*r, y=y0+i/n*h; i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); } ctx.stroke();
+  // rungs
+  for(let i=0;i<=n;i+=2){
+    const a=i/n*Math.PI*6+t*.3, x1=cx+Math.cos(a)*r, x2=cx+Math.cos(a+Math.PI)*r, y=y0+i/n*h;
+    ctx.strokeStyle=colA('#fff',.3); ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(x1,y); ctx.lineTo(x2,y); ctx.stroke();
+  }
+  ctx.lineWidth=2.5;
+}
+
+function drawHelixDetail(ctx,W,H,cx,cy,t,p,col){
+  drawDnaHelix(ctx,W,H,cx,cy,t,p,col,'#7b2fff');
+  // labels
+  const labels=[['0.34 nm','بين نيكليوتيدين',cx+W*.3,cy-H*.1],['3.4 nm','لفة كاملة',cx+W*.3,cy+H*.1],['2 nm','قطر الحلزون',cx-W*.35,cy]];
+  labels.forEach(([val,lbl,x,y])=>{
+    const show=p>.3;
+    ctx.globalAlpha=show?1:.1;
+    ctx.fillStyle='#fff'; ctx.font=`bold ${W*.022}px Cairo`; ctx.textAlign='center';
+    ctx.fillText(val,x,y); ctx.fillStyle=colA(col,.7); ctx.font=`${W*.015}px Tajawal`;
+    ctx.fillText(lbl,x,y+H*.04);
+  });
+  ctx.globalAlpha=1;
+}
+
+function drawHBonds(ctx,W,H,cx,cy,t,p,col,col2){
+  const pairs=[{a:'A',b:'T',bonds:2,c1:'#00d4ff',c2:'#ff6b35',y:cy-H*.12},{a:'G',b:'C',bonds:3,c1:'#00ff9f',c2:'#ffd700',y:cy+H*.12}];
+  pairs.forEach(({a,b,bonds,c1,c2,y},pi)=>{
+    ctx.globalAlpha=p>pi*.4?1:.1;
+    ctx.fillStyle=colA(c1,.3); ctx.strokeStyle=c1; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(cx-W*.2,y,W*.055,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='#fff'; ctx.font=`bold ${W*.035}px Cairo`; ctx.textAlign='center';
+    ctx.fillText(a,cx-W*.2,y+W*.014);
+    ctx.fillStyle=colA(c2,.3); ctx.strokeStyle=c2;
+    ctx.beginPath(); ctx.arc(cx+W*.2,y,W*.055,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='#fff'; ctx.fillText(b,cx+W*.2,y+W*.014);
+    for(let b2=0;b2<bonds;b2++){
+      const by=y+(b2-(bonds-1)/2)*H*.045;
+      ctx.strokeStyle='rgba(255,255,255,0.6)'; ctx.lineWidth=2; ctx.setLineDash([5,4]);
+      ctx.beginPath(); ctx.moveTo(cx-W*.14,by); ctx.lineTo(cx+W*.14,by); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.fillStyle=colA('#fff',.7); ctx.font=`${W*.016}px Tajawal`;
+    ctx.fillText(`${bonds} روابط هيدروجينية`,cx,y+H*.09);
+  });
+  ctx.globalAlpha=1;
+}
+
+function drawComplement(ctx,W,H,cx,cy,t,p,col){
+  const seq1=['A','C','G','T','T','A'];
+  const comp={'A':'T','T':'A','G':'C','C':'G'};
+  const n=seq1.length, bw=W*.08;
+  const x0=cx-n/2*bw+bw/2;
+  seq1.forEach((base,i)=>{
+    const show=p>i/n*.8;
+    ctx.globalAlpha=show?1:.1;
+    const x=x0+i*bw;
+    const colors={'A':'#00d4ff','T':'#ff6b35','G':'#00ff9f','C':'#ffd700'};
+    ctx.fillStyle=colA(colors[base],.3); ctx.strokeStyle=colors[base]; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.arc(x,cy-H*.12,W*.035,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='#fff'; ctx.font=`bold ${W*.022}px Cairo`; ctx.textAlign='center';
+    ctx.fillText(base,x,cy-H*.12+W*.009);
+    // bond line
+    ctx.strokeStyle=colA('#fff',.3); ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(x,cy-H*.08); ctx.lineTo(x,cy+H*.08); ctx.stroke();
+    // comp base
+    const cb=comp[base];
+    ctx.fillStyle=colA(colors[cb],.3); ctx.strokeStyle=colors[cb]; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.arc(x,cy+H*.12,W*.035,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='#fff'; ctx.fillText(cb,x,cy+H*.12+W*.009);
+  });
+  ctx.globalAlpha=1;
+  ctx.fillStyle='#fff'; ctx.font=`bold ${W*.022}px Cairo`; ctx.textAlign='center';
+  ctx.fillText('مبدأ التكامل النووي',cx,cy+H*.28);
+}
+
+function drawHormoneIntro(ctx,W,H,cx,cy,t,p,col){
+  // blood vessel
+  ctx.strokeStyle=colA('#ff2d78',.5); ctx.lineWidth=W*.04;
+  ctx.beginPath(); ctx.moveTo(0,cy); ctx.lineTo(W,cy); ctx.stroke();
+  // hormone molecules flowing
+  for(let i=0;i<8;i++){
+    const x=(t*.3+i/8)%1*W*1.2-W*.1;
+    const y=cy+Math.sin(i*1.3)*H*.025;
+    glow(ctx,x,y,W*.04,col,.4);
+    ctx.fillStyle=col; ctx.beginPath(); ctx.arc(x,y,W*.018,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#000'; ctx.font=`bold ${W*.012}px Cairo`; ctx.textAlign='center';
+    ctx.fillText('H',x,y+W*.005);
+  }
+  // source gland
+  ctx.fillStyle=colA(col,.3); ctx.strokeStyle=col; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.arc(W*.1,cy-H*.2,W*.07,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#fff'; ctx.font=`${W*.016}px Tajawal`; ctx.textAlign='center';
+  ctx.fillText('غدة صماء',W*.1,cy-H*.19);
+  // target organ
+  ctx.fillStyle=colA('#ff6b35',.3); ctx.strokeStyle='#ff6b35'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.arc(W*.9,cy-H*.2,W*.07,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#fff'; ctx.fillText('عضو مستهدف',W*.9,cy-H*.19);
+  // arrow
+  if(p>.4){
+    ctx.strokeStyle=colA(col,.7); ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(W*.18,cy-H*.2); ctx.lineTo(W*.82,cy-H*.2); ctx.stroke();
+    ctx.fillStyle=col; ctx.beginPath();
+    ctx.moveTo(W*.84,cy-H*.2); ctx.lineTo(W*.8,cy-H*.23); ctx.lineTo(W*.8,cy-H*.17); ctx.closePath(); ctx.fill();
+  }
+}
+
+function drawHormoneTypes(ctx,W,H,cx,cy,t,p,col,col2){
+  const types=[
+    {name:'بروتينية',ex:'الأنسولين',action:'مستقبل خارجي',x:cx-W*.28,c:col},
+    {name:'ستيرويدية',ex:'الكورتيزول',action:'تدخل النواة',x:cx+W*.28,c:col2}
+  ];
+  types.forEach((tp,i)=>{
+    ctx.globalAlpha=p>i*.4?1:.1;
+    glow(ctx,tp.x,cy,W*.15,tp.c,.2);
+    ctx.fillStyle=colA(tp.c,.15); ctx.strokeStyle=tp.c; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(tp.x,cy,W*.12,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='#fff'; ctx.font=`bold ${W*.022}px Cairo`; ctx.textAlign='center';
+    ctx.fillText(tp.name,tp.x,cy-H*.05);
+    ctx.fillStyle=colA(tp.c,.8); ctx.font=`${W*.016}px Tajawal`;
+    ctx.fillText(tp.ex,tp.x,cy+H*.01);
+    ctx.fillStyle=colA('#fff',.6); ctx.font=`${W*.014}px Tajawal`;
+    ctx.fillText(tp.action,tp.x,cy+H*.06);
+  });
+  ctx.globalAlpha=1;
+}
+
+function drawBody(ctx,W,H,cx,cy,t,p,col){
+  // simple body outline
+  ctx.strokeStyle=colA('#fff',.25); ctx.lineWidth=1.5;
+  // head
+  ctx.beginPath(); ctx.arc(cx,cy-H*.32,H*.09,0,Math.PI*2); ctx.stroke();
+  // torso
+  ctx.strokeRect(cx-W*.08,cy-H*.22,W*.16,H*.28);
+  // legs
+  ctx.beginPath(); ctx.moveTo(cx-W*.08,cy+H*.06); ctx.lineTo(cx-W*.1,cy+H*.35); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx+W*.08,cy+H*.06); ctx.lineTo(cx+W*.1,cy+H*.35); ctx.stroke();
+  // highlight glands
+  const glands=[
+    {name:'النخامية',x:cx,y:cy-H*.27,c:'#ffd700'},
+    {name:'الدرقية',x:cx,y:cy-H*.15,c:col},
+    {name:'البنكرياس',x:cx+W*.06,y:cy,c:'#ff6b35'},
+    {name:'الكظرية',x:cx-W*.06,y:cy-.05*H,c:'#7b2fff'}
+  ];
+  glands.forEach((g,i)=>{
+    ctx.globalAlpha=p>i*.2?1:.1;
+    glow(ctx,g.x,g.y,W*.06,g.c,.4);
+    ctx.fillStyle=g.c; ctx.beginPath(); ctx.arc(g.x,g.y,W*.025,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.font=`${W*.014}px Tajawal`; ctx.textAlign='left';
+    ctx.fillText(g.name,g.x+W*.03,g.y+W*.006);
+  });
+  ctx.globalAlpha=1;
+}
+
+function drawLockKey(ctx,W,H,cx,cy,t,p,col,col2){
+  // receptor (lock)
+  ctx.strokeStyle=col; ctx.lineWidth=2.5;
+  ctx.strokeRect(cx+W*.05,cy-H*.15,W*.15,H*.3);
+  ctx.fillStyle=colA(col,.1); ctx.fillRect(cx+W*.05,cy-H*.15,W*.15,H*.3);
+  // keyhole
+  ctx.fillStyle=col; ctx.beginPath(); ctx.arc(cx+W*.125,cy-H*.02,W*.025,0,Math.PI*2); ctx.fill();
+  ctx.fillRect(cx+W*.1,cy-H*.02,W*.05,H*.1);
+  // hormone (key) - moves toward lock
+  const kx=cx-W*.25+p*W*.29;
+  glow(ctx,kx,cy,W*.06,col2,.3);
+  ctx.fillStyle=col2; ctx.beginPath(); ctx.arc(kx,cy,W*.04,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#000'; ctx.font=`bold ${W*.018}px Cairo`; ctx.textAlign='center';
+  ctx.fillText('H',kx,cy+W*.007);
+  // labels
+  ctx.fillStyle=colA(col,.8); ctx.font=`${W*.016}px Tajawal`;
+  ctx.fillText('مستقبل',cx+W*.125,cy+H*.2);
+  ctx.fillStyle=colA(col2,.8);
+  ctx.fillText('هورمون',kx,cy+H*.12);
+  ctx.fillStyle='#fff'; ctx.font=`bold ${W*.022}px Cairo`;
+  ctx.fillText('القفل والمفتاح',cx,cy+H*.3);
+}
+
+function drawReflexDemo(ctx,W,H,cx,cy,t,p,col){
+  // flame
+  const flameX=cx+W*.3, flameY=cy+H*.1;
+  for(let i=0;i<5;i++){
+    const r=(i+1)*W*.015, a=Math.sin(t*3+i)*W*.01;
+    ctx.fillStyle=colA(i%2===0?'#ff6b35':'#ffd700',.8-i*.1);
+    ctx.beginPath(); ctx.arc(flameX+a,flameY-r*.5,r,0,Math.PI*2); ctx.fill();
+  }
+  // hand
+  ctx.strokeStyle='#ffcc99'; ctx.lineWidth=3;
+  const handY=p>.4?cy+H*.12+Math.sin(p*Math.PI)*H*.2:cy+H*.12;
+  ctx.beginPath(); ctx.arc(flameX-W*.08,handY,W*.05,0,Math.PI*2);
+  ctx.fillStyle='#ffcc99'; ctx.fill(); ctx.stroke();
+  // nerve signal path
+  if(p>.2){
+    ctx.strokeStyle=col; ctx.lineWidth=2.5;
+    const prog=Math.min(1,(p-.2)/.6);
+    ctx.beginPath();
+    ctx.moveTo(flameX-W*.08,handY);
+    ctx.bezierCurveTo(cx,handY-H*.2, cx,cy-H*.3, cx-W*.25,cy-H*.3);
+    ctx.setLineDash([10,6]);
+    ctx.stroke(); ctx.setLineDash([]);
+    glow(ctx,cx-W*.1,cy-H*.25,W*.08,col,.4);
+  }
+  ctx.fillStyle='#fff'; ctx.font=`bold ${W*.022}px Cairo`; ctx.textAlign='center';
+  ctx.fillText('المنعكس – استجابة لا إرادية',cx,cy+H*.35);
+}
+
+function drawReflexArc(ctx,W,H,cx,cy,t,p,col,col2){
+  const nodes=[
+    {label:'مستقبل',x:cx-W*.38,y:cy+H*.1,c:'#ff6b35'},
+    {label:'عصب حسي',x:cx-W*.18,y:cy-H*.05,c:col},
+    {label:'نخاع شوكي',x:cx,y:cy-H*.2,c:'#ffd700'},
+    {label:'عصب حركي',x:cx+W*.18,y:cy-H*.05,c:col2},
+    {label:'عضلة',x:cx+W*.38,y:cy+H*.1,c:'#00ff9f'}
+  ];
+  nodes.forEach((n,i)=>{
+    const show=p>i*.18;
+    ctx.globalAlpha=show?1:.1;
+    glow(ctx,n.x,n.y,W*.06,n.c,.3);
+    ctx.fillStyle=colA(n.c,.25); ctx.strokeStyle=n.c; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(n.x,n.y,W*.055,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='#fff'; ctx.font=`bold ${W*.015}px Cairo`; ctx.textAlign='center';
+    ctx.fillText(n.label,n.x,n.y+W*.007);
+    if(i>0){
+      const prev=nodes[i-1];
+      ctx.strokeStyle=colA('#fff',.3); ctx.lineWidth=1.8;
+      ctx.beginPath(); ctx.moveTo(prev.x,prev.y); ctx.lineTo(n.x,n.y); ctx.stroke();
+      // moving dot
+      if(show){
+        const dp=(p-i*.18)/.18%1;
+        const dx=prev.x+(n.x-prev.x)*dp, dy=prev.y+(n.y-prev.y)*dp;
+        ctx.fillStyle=n.c; ctx.beginPath(); ctx.arc(dx,dy,W*.01,0,Math.PI*2); ctx.fill();
+      }
+    }
+  });
+  ctx.globalAlpha=1;
+}
+
+function drawNerveSignal(ctx,W,H,cx,cy,t,p,col){
+  // axon
+  ctx.strokeStyle=colA('#ffcc99',.7); ctx.lineWidth=W*.03;
+  ctx.beginPath(); ctx.moveTo(0,cy); ctx.lineTo(W,cy); ctx.stroke();
+  // myelin sheaths
+  for(let i=0;i<6;i++){
+    const x=i/6*W+W*.08;
+    ctx.fillStyle=colA(col,.5); ctx.beginPath();
+    ctx.ellipse(x,cy,W*.07,H*.06,0,0,Math.PI*2); ctx.fill();
+  }
+  // signal wave
+  const sigX=(t*.4%1)*W*1.2-W*.1;
+  glow(ctx,sigX,cy,W*.06,col,.7);
+  ctx.fillStyle=col; ctx.beginPath(); ctx.arc(sigX,cy,W*.025,0,Math.PI*2); ctx.fill();
+  // label
+  ctx.fillStyle='#fff'; ctx.font=`bold ${W*.02}px Cairo`; ctx.textAlign='center';
+  ctx.fillText(`السرعة: 120 م/ث`,cx,cy+H*.22);
+  ctx.fillStyle=colA(col,.7); ctx.font=`${W*.016}px Tajawal`;
+  ctx.fillText('السيالة العصبية تنتقل على طول المحور',cx,cy+H*.3);
+}
+
+function drawBrainSpinal(ctx,W,H,cx,cy,t,p,col,col2){
+  // brain
+  ctx.fillStyle=colA(col,.2); ctx.strokeStyle=col; ctx.lineWidth=2.5;
+  ctx.beginPath();
+  for(let a=0;a<Math.PI*2;a+=.05){
+    const r=W*.1*(1+.15*Math.sin(3*a)+.1*Math.cos(5*a));
+    const x=cx-W*.2+r*Math.cos(a), y=cy-H*.15+r*Math.sin(a);
+    a===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  } ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#fff'; ctx.font=`bold ${W*.018}px Cairo`; ctx.textAlign='center';
+  ctx.fillText('المخ',cx-W*.2,cy-H*.14+W*.01);
+  // spinal cord
+  ctx.fillStyle=colA(col2,.25); ctx.strokeStyle=col2; ctx.lineWidth=2;
+  ctx.fillRect(cx-W*.04,cy-H*.05,W*.08,H*.4);
+  ctx.strokeRect(cx-W*.04,cy-H*.05,W*.08,H*.4);
+  ctx.fillStyle='#fff'; ctx.fillText('النخاع الشوكي',cx,cy+H*.42);
+  // signals
+  const show1=p>.3, show2=p>.6;
+  if(show1){
+    ctx.strokeStyle=col; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(cx-W*.1,cy-H*.15); ctx.lineTo(cx,cy-H*.05); ctx.stroke();
+  }
+  if(show2){
+    ctx.strokeStyle=col2; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(cx,cy+H*.2);
+    ctx.lineTo(cx+W*.3,cy+H*.2); ctx.stroke();
+    ctx.fillStyle='#fff'; ctx.font=`${W*.015}px Tajawal`;
+    ctx.fillText('عصب محيطي',cx+W*.35,cy+H*.2+W*.006);
+  }
+}
+
+function drawDefault(ctx,W,H,cx,cy,t,p,col,col2){
+  glow(ctx,cx,cy,H*.3,col,.2);
+  ctx.strokeStyle=col; ctx.lineWidth=2;
+  for(let i=0;i<3;i++){
+    ctx.globalAlpha=.3+i*.2;
+    ctx.beginPath(); ctx.arc(cx,cy,(H*.1+i*H*.08)*(1+.05*Math.sin(t+i)),0,Math.PI*2); ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+}
+
+// ═══════════════════════════════════════════════════════
+//  SPEECH
+// ═══════════════════════════════════════════════════════
+let utter = null;
+function speak(text){
+  if(!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  utter = new SpeechSynthesisUtterance(text);
+  utter.lang='ar-SA'; utter.rate=0.95*speed; utter.pitch=1;
+  utter.onend=()=>{ if(playing) nextScene(); };
+  setTimeout(()=>window.speechSynthesis.speak(utter),100);
+}
+function stopSpeech(){ if('speechSynthesis' in window) window.speechSynthesis.cancel(); }
+
+// ═══════════════════════════════════════════════════════
+//  RENDER LOOP
+// ═══════════════════════════════════════════════════════
+function renderLoop(ts){
+  if(!lastTimestamp) lastTimestamp=ts;
+  const dt=(ts-lastTimestamp)*speed;
+  lastTimestamp=ts;
+
+  if(playing){
+    sceneTimer+=dt;
+    const lesson=LESSONS[currentLesson];
+    const sceneDur=SCENE_DURATION;
+    const prog=Math.min(sceneTimer/sceneDur,1);
+    animTime+=dt*.001;
+
+    drawScene(animTime, lesson.scenes[currentScene].anim, lesson.color, lesson.color2);
+
+    // progress
+    const totalScenes=lesson.scenes.length;
+    const overallProg=((currentScene+prog)/totalScenes)*100;
+    document.getElementById('progressBar').style.width=overallProg+'%';
+    document.getElementById('timelineFill').style.width=overallProg+'%';
+
+    const elapsed=Math.floor((currentScene*sceneDur+sceneTimer)/1000);
+    const total=Math.floor(totalScenes*sceneDur/1000);
+    document.getElementById('timeDisplay').textContent=`${fmtTime(elapsed)} / ${fmtTime(total)}`;
+  } else {
+    const lesson=LESSONS[currentLesson];
+    drawScene(animTime, lesson.scenes[currentScene]?.anim||'', lesson.color, lesson.color2);
+    animTime+=.005;
+  }
+
+  animFrame=requestAnimationFrame(renderLoop);
+}
+function fmtTime(s){ return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}` }
+
+// ═══════════════════════════════════════════════════════
+//  SCENE LOGIC
+// ═══════════════════════════════════════════════════════
+function loadLesson(idx){
+  stopSpeech(); playing=false;
+  currentLesson=idx; currentScene=0; sceneTimer=0; animTime=0;
+  document.getElementById('playBtn').textContent='▶';
+  document.getElementById('progressBar').style.width='0%';
+  document.getElementById('timelineFill').style.width='0%';
+  const lesson=LESSONS[idx];
+  document.getElementById('lessonLabel').textContent=`${lesson.unit} · ${lesson.id}`;
+  document.getElementById('narrationText').textContent='اضغط تشغيل لبدء الدرس...';
+  document.getElementById('sceneCounter').textContent=`المشهد 1 / ${lesson.scenes.length}`;
+  document.getElementById('timeDisplay').textContent=`0:00 / ${fmtTime(lesson.scenes.length*SCENE_DURATION/1000)}`;
+  // update nav
+  document.querySelectorAll('.nav-btn').forEach((b,i)=>b.classList.toggle('active',i===idx));
+  buildInfoPanel(idx);
+}
+
+function startScene(idx){
+  const lesson=LESSONS[currentLesson];
+  if(idx>=lesson.scenes.length){ endLesson(); return; }
+  currentScene=idx; sceneTimer=0;
+  const scene=lesson.scenes[idx];
+  document.getElementById('narrationText').textContent=scene.narration;
+  document.getElementById('sceneCounter').textContent=`المشهد ${idx+1} / ${lesson.scenes.length}`;
+  updateSceneHighlight(idx);
+  speak(scene.narration);
+}
+
+function nextScene(){
+  const lesson=LESSONS[currentLesson];
+  if(currentScene+1<lesson.scenes.length) startScene(currentScene+1);
+  else endLesson();
+}
+function prevScene(){
+  stopSpeech(); sceneTimer=0;
+  if(currentScene>0) startScene(currentScene-1);
+}
+function endLesson(){
+  playing=false;
+  document.getElementById('playBtn').textContent='▶';
+  document.getElementById('narrationText').textContent='✅ انتهى الدرس! أحسنت.';
+  stopSpeech();
+}
+
+function togglePlay(){
+  playing=!playing;
+  document.getElementById('playBtn').textContent=playing?'⏸':'▶';
+  if(playing){
+    lastTimestamp=null;
+    startScene(currentScene);
+  } else {
+    stopSpeech();
+  }
+}
+
+function updateSceneHighlight(idx){
+  document.querySelectorAll('.scene-item').forEach((el,i)=>{
+    el.classList.toggle('active-scene',i===idx);
+    const dot=el.querySelector('.scene-dot');
+    if(dot){ dot.className='scene-dot'+(i<idx?' done':''); dot.textContent=i<idx?'✓':(i+1); }
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+//  INFO PANEL
+// ═══════════════════════════════════════════════════════
+function buildInfoPanel(idx){
+  const lesson=LESSONS[idx];
+  // concepts
+  let conceptsHtml='';
+  lesson.concepts.forEach(c=>{
+    conceptsHtml+=`<div class="concept-card"><h4>${c.term}</h4><p>${c.def}</p></div>`;
+  });
+  document.getElementById('tab-concepts').innerHTML=conceptsHtml;
+
+  // scenes
+  let scenesHtml='<div class="scene-list">';
+  lesson.scenes.forEach((s,i)=>{
+    scenesHtml+=`<div class="scene-item" onclick="jumpToScene(${i})">
+      <div class="scene-dot">${i+1}</div>
+      <span>${s.title}</span>
+      <span class="scene-duration">${s.dur}ث</span>
+    </div>`;
+  });
+  scenesHtml+='</div>';
+  document.getElementById('tab-scenes').innerHTML=scenesHtml;
+
+  // summary
+  document.getElementById('tab-summary').innerHTML=`
+    <div class="concept-card" style="border-color:var(--accent4)">
+      <h4 style="color:var(--accent4)">📌 ملخص الدرس</h4>
+      <p>${lesson.summary}</p>
+    </div>`;
+}
+
+function jumpToScene(idx){
+  stopSpeech(); sceneTimer=0;
+  currentScene=idx;
+  document.getElementById('narrationText').textContent=LESSONS[currentLesson].scenes[idx].narration;
+  document.getElementById('sceneCounter').textContent=`المشهد ${idx+1} / ${LESSONS[currentLesson].scenes.length}`;
+  updateSceneHighlight(idx);
+  if(playing) speak(LESSONS[currentLesson].scenes[idx].narration);
+}
+
+function switchTab(name, el){
+  document.querySelectorAll('.info-content').forEach(c=>c.classList.add('hidden'));
+  document.querySelectorAll('.info-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.remove('hidden');
+  el.classList.add('active');
+}
+
+// ═══════════════════════════════════════════════════════
+//  BUILD NAV
+// ═══════════════════════════════════════════════════════
+const nav=document.getElementById('lessonNav');
+LESSONS.forEach((l,i)=>{
+  const b=document.createElement('button'); b.className='nav-btn'+(i===0?' active':'');
+  b.textContent=`${l.id}: ${l.title.substring(0,22)}...`;
+  b.onclick=()=>loadLesson(i);
+  nav.appendChild(b);
+});
+
+// ═══════════════════════════════════════════════════════
+//  EVENTS
+// ═══════════════════════════════════════════════════════
+document.getElementById('playBtn').onclick=togglePlay;
+document.getElementById('prevSceneBtn').onclick=()=>{ stopSpeech(); prevScene(); };
+document.getElementById('nextSceneBtn').onclick=()=>{ stopSpeech(); nextScene(); };
+document.getElementById('speedSelect').onchange=e=>{ speed=parseFloat(e.target.value); if(utter){ utter.rate=0.95*speed; } };
+document.getElementById('timeline').onclick=e=>{
+  const rect=e.currentTarget.getBoundingClientRect();
+  const p=(e.clientX-rect.left)/rect.width;
+  const lesson=LESSONS[currentLesson];
+  const total=lesson.scenes.length;
+  const sceneIdx=Math.min(Math.floor(p*total),total-1);
+  jumpToScene(sceneIdx);
+};
+
+// ═══════════════════════════════════════════════════════
+//  PWA - Service Worker Registration
+// ═══════════════════════════════════════════════════════
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(reg => console.log('✅ SW registered:', reg.scope))
+      .catch(err => console.log('❌ SW error:', err));
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════
+loadLesson(0);
+requestAnimationFrame(renderLoop);
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const btn = document.getElementById('installBtn');
+  if (btn) {
+    btn.style.display = 'inline-flex';
+    btn.addEventListener('click', () => {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(() => { deferredPrompt = null; btn.style.display = 'none'; });
+    });
+  }
+});
+window.addEventListener('appinstalled', () => {
+  const btn = document.getElementById('installBtn');
+  if (btn) btn.style.display = 'none';
+});
+
+</script>
+</body>
+</html>
